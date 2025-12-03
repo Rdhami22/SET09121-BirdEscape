@@ -1,0 +1,8 @@
+﻿  main.cpp
+C:\BirdEscape\src\BirdEscape\main.cpp(123,51): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+  Generating code
+  1 of 196 functions ( 0.5%) were compiled, the rest were copied from previous compilation.
+    0 functions were new in current compilation
+    0 functions had inline decision re-evaluated but remain unchanged
+  Finished generating code
+  BirdEscape.vcxproj -> C:\BirdEscape\src\BirdEscape\x64\Release\BirdEscape.exe
