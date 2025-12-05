@@ -1,8 +1,15 @@
 ﻿  main.cpp
-C:\BirdEscape\src\BirdEscape\main.cpp(123,51): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(111,129): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(112,103): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(112,179): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(113,104): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(114,105): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(115,99): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(119,45): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\main.cpp(120,29): warning C4244: '=': conversion from 'int' to 'float', possible loss of data
   Generating code
-  1 of 196 functions ( 0.5%) were compiled, the rest were copied from previous compilation.
+  1 of 198 functions ( 0.5%) were compiled, the rest were copied from previous compilation.
     0 functions were new in current compilation
     0 functions had inline decision re-evaluated but remain unchanged
   Finished generating code
-  BirdEscape.vcxproj -> C:\BirdEscape\src\BirdEscape\x64\Release\BirdEscape.exe
+  BirdEscape.vcxproj -> C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\x64\Release\BirdEscape.exe

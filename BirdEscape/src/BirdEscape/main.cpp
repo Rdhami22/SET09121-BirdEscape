@@ -2,19 +2,34 @@
 #include <iostream>
 #include <vector>
 #include <cstdlib>
+#include <ctime>
+#include <cmath>
+
+struct Obstacle {
+    sf::Sprite sprite;
+    float speed;
+    bool isSwinging;
+    float amplitude;
+    float phase;
+    bool isRotating;
+    float rotationSpeed;
+};
+
+// Minimum horizontal distance between consecutive obstacles
+const float MIN_OBSTACLE_SPACING = 250.f;
 
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800, 600), "Bird Escape");
+    window.setFramerateLimit(60);
+    srand(static_cast<unsigned int>(time(nullptr)));
 
-    // Load bird frames
+    // Bird frames
     const int NUM_FRAMES = 4;
     sf::Texture birdTextures[NUM_FRAMES];
-    for (int i = 0; i < NUM_FRAMES; i++)
-    {
+    for (int i = 0; i < NUM_FRAMES; i++) {
         std::string path = "resources/sprites/Bird/frame-" + std::to_string(i + 1) + ".png";
-        if (!birdTextures[i].loadFromFile(path))
-        {
+        if (!birdTextures[i].loadFromFile(path)) {
             std::cerr << "Failed to load image: " << path << std::endl;
             return -1;
         }
@@ -22,55 +37,48 @@ int main()
 
     sf::Sprite birdSprite;
     birdSprite.setTexture(birdTextures[0]);
-    birdSprite.setScale(0.2f, 0.2f);
-    birdSprite.setPosition(400, 300);
+    birdSprite.setScale(0.15f, 0.15f);
+    birdSprite.setPosition(200, 300);
 
     int currentFrame = 0;
     sf::Clock frameClock;
     float frameTime = 0.2f;
-
     sf::Clock deltaClock;
-    float speed = 400.f;
+    float speed = 300.f;
 
-    // Load obstacle textures
-    sf::Texture crateTexture;
-    sf::Texture stoneTexture;
-    sf::Texture spikeTexture;
+    // Background
+    sf::Texture bgTexture;
+    if (!bgTexture.loadFromFile("resources/backgrounds/parallax-mountain-bg.png")) {
+        std::cerr << "Failed to load background!" << std::endl;
+        return -1;
+    }
+    sf::Sprite bgSprite(bgTexture);
+    bgSprite.setScale(
+        window.getSize().x / bgSprite.getLocalBounds().width,
+        window.getSize().y / bgSprite.getLocalBounds().height
+    );
 
-    sf::Texture torchBaseTexture;        // no flame
-    sf::Texture torchFlameTextures[2];   // flicker frames
-
-    if (!crateTexture.loadFromFile("resources/sprites/Obstacles/crate.png") ||
-        !stoneTexture.loadFromFile("resources/sprites/Obstacles/stone.png") ||
-        !spikeTexture.loadFromFile("resources/sprites/Obstacles/spike.png") ||
-
-        !torchBaseTexture.loadFromFile("resources/sprites/Obstacles/torch.png") ||
-        !torchFlameTextures[0].loadFromFile("resources/sprites/Obstacles/tochLit.png") ||
-        !torchFlameTextures[1].loadFromFile("resources/sprites/Obstacles/tochLit2.png"))
-    {
-        std::cerr << "Failed to load one or more obstacle textures!" << std::endl;
+    // Obstacles textures
+    sf::Texture spikeTexture, bladeTexture, swingingTexture;
+    sf::Texture longChainTexture, shortChainTexture, ropeTexture;
+    if (!spikeTexture.loadFromFile("resources/sprites/rotating_blades/spikes_1.png") ||
+        !bladeTexture.loadFromFile("resources/sprites/rotating_blades/blade_1.png") ||
+        !swingingTexture.loadFromFile("resources/sprites/rotating_blades/swinging_blade.png") ||
+        !longChainTexture.loadFromFile("resources/sprites/rotating_blades/long_chain_piece.png") ||
+        !shortChainTexture.loadFromFile("resources/sprites/rotating_blades/short_chain_piece.png") ||
+        !ropeTexture.loadFromFile("resources/sprites/rotating_blades/long_rope_piece.png")) {
+        std::cerr << "Failed to load obstacle textures!" << std::endl;
         return -1;
     }
 
-    // Obstacle object
-    struct Obstacle {
-        sf::Sprite sprite;
-        float speed;
-
-        bool isTorch = false;
-        int flameFrame = 0;
-        sf::Clock flameClock;
-    };
-
     std::vector<Obstacle> obstacles;
     sf::Clock spawnClock;
-    float spawnInterval = 3.f;
+    float spawnInterval = 1.5f; // increase interval for more spacing
+    float lastSpawnX = 800.f;
 
-    while (window.isOpen())
-    {
+    while (window.isOpen()) {
         sf::Event event;
-        while (window.pollEvent(event))
-        {
+        while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 window.close();
         }
@@ -88,83 +96,68 @@ int main()
             birdSprite.move(0, speed * deltaTime);
 
         // Bird animation
-        if (frameClock.getElapsedTime().asSeconds() >= frameTime)
-        {
+        if (frameClock.getElapsedTime().asSeconds() >= frameTime) {
             currentFrame = (currentFrame + 1) % NUM_FRAMES;
             birdSprite.setTexture(birdTextures[currentFrame]);
             frameClock.restart();
         }
 
-        // Spawn new obstacle
-        if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval)
-        {
-            int type = rand() % 4; // 0=crate, 1=stone, 2=spike, 3=torch
-            Obstacle newObs;
-            newObs.speed = 100.f;
-
-            switch (type)
-            {
-            case 0:
-                newObs.sprite.setTexture(crateTexture);
-                break;
-            case 1:
-                newObs.sprite.setTexture(stoneTexture);
-                break;
-            case 2:
-                newObs.sprite.setTexture(spikeTexture);
-                break;
-            case 3:
-                newObs.sprite.setTexture(torchFlameTextures[0]); // start with flame frame 1
-                newObs.isTorch = true;
-                break;
+        // Spawn obstacles only if enough space from last one
+        if (spawnClock.getElapsedTime().asSeconds() >= spawnInterval && lastSpawnX >= MIN_OBSTACLE_SPACING) {
+            Obstacle obs;
+            int type = rand() % 6;
+            switch (type) {
+            case 0: obs.sprite.setTexture(spikeTexture); obs.isSwinging = false; obs.isRotating = false; break;
+            case 1: obs.sprite.setTexture(bladeTexture); obs.isSwinging = false; obs.isRotating = true; obs.rotationSpeed = 100 + rand() % 100; break;
+            case 2: obs.sprite.setTexture(swingingTexture); obs.isSwinging = true; obs.amplitude = 50 + rand() % 50; obs.phase = 0; obs.isRotating = true; obs.rotationSpeed = 50 + rand() % 50; break;
+            case 3: obs.sprite.setTexture(longChainTexture); obs.isSwinging = true; obs.amplitude = 30 + rand() % 40; obs.phase = 0; obs.isRotating = false; break;
+            case 4: obs.sprite.setTexture(shortChainTexture); obs.isSwinging = true; obs.amplitude = 20 + rand() % 30; obs.phase = 0; obs.isRotating = false; break;
+            case 5: obs.sprite.setTexture(ropeTexture); obs.isSwinging = true; obs.amplitude = 40 + rand() % 50; obs.phase = 0; obs.isRotating = false; break;
             }
 
-            newObs.sprite.setScale(0.80f, 0.80f);
-            newObs.sprite.setPosition(800, rand() % 500);
-
-            obstacles.push_back(newObs);
+            obs.sprite.setScale(0.15f, 0.15f);
+            obs.sprite.setPosition(800, 100 + rand() % 400);
+            obs.speed = 150 + rand() % 100;
+            obstacles.push_back(obs);
             spawnClock.restart();
+            lastSpawnX = 0.f;
         }
 
-        // Move obstacles + handle torch flicker
-        for (auto& obs : obstacles)
-        {
+        // Move obstacles
+        for (auto& obs : obstacles) {
             obs.sprite.move(-obs.speed * deltaTime, 0);
+            lastSpawnX += obs.speed * deltaTime;
 
-            if (obs.isTorch)
-            {
-                if (obs.flameClock.getElapsedTime().asSeconds() > 0.15f)
-                {
-                    obs.flameFrame = (obs.flameFrame + 1) % 2;
-                    obs.sprite.setTexture(torchFlameTextures[obs.flameFrame]);
-                    obs.flameClock.restart();
-                }
+            if (obs.isSwinging) {
+                obs.phase += deltaTime * 2; // speed of swinging
+                obs.sprite.setPosition(obs.sprite.getPosition().x,
+                    obs.sprite.getPosition().y + std::sin(obs.phase) * obs.amplitude * deltaTime);
+            }
+            if (obs.isRotating) {
+                obs.sprite.rotate(obs.rotationSpeed * deltaTime);
             }
         }
 
-        // Remove off-screen
+        // Remove off-screen obstacles
         obstacles.erase(
             std::remove_if(obstacles.begin(), obstacles.end(),
                 [](const Obstacle& o) { return o.sprite.getPosition().x < -50; }),
             obstacles.end()
         );
 
-        // Collision check
-        for (auto& obs : obstacles)
-        {
-            if (birdSprite.getGlobalBounds().intersects(obs.sprite.getGlobalBounds()))
-            {
+        // Collision detection
+        for (auto& obs : obstacles) {
+            if (birdSprite.getGlobalBounds().intersects(obs.sprite.getGlobalBounds())) {
                 std::cout << "Game Over!\n";
                 window.close();
             }
         }
 
-        window.clear(sf::Color::Cyan);
-
+        // Draw everything
+        window.clear();
+        window.draw(bgSprite);
+        for (auto& obs : obstacles) window.draw(obs.sprite);
         window.draw(birdSprite);
-        for (auto& obs : obstacles)
-            window.draw(obs.sprite);
-
         window.display();
     }
 

@@ -1,1 +1,2 @@
 C:\BirdEscape\src\BirdEscape\x64\Release\BirdEscape.exe
+C:\SET09121-BirdEscape\BirdEscape\src\BirdEscape\x64\Release\BirdEscape.exe
