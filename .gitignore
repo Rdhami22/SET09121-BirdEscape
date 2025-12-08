@@ -1,0 +1,29 @@
+# Visual Studio
+.vs/
+*.vcxproj.user
+*.aps
+*.ncb
+*.opendb
+*.VC.db*
+
+# Build directories
+x64/
+Debug/
+Release/
+
+# Object and intermediate files
+*.obj
+*.pdb
+*.tlog
+*.idb
+*.ipch
+*.ilk
+*.cachefile
+
+# Executables
+*.exe
+*.dll
+*.lib
+
+# Other junk
+*.log
